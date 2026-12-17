@@ -1,0 +1,1162 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bewegungs-Labor · Gleichmäßige Geschwindigkeit</title>
+<style>
+:root{
+  --bg:#f3f5f9;--card:#fff;--ink:#141a2b;--muted:#5d6678;--line:#dde2ec;
+  --dark:#141a2b;--accent:#2f6fec;--accent-soft:#e6eefc;--hl:#f0a020;--hl-soft:#fff3dc;
+  --ok:#1d9a5b;--ok-soft:#e3f6ec;--bad:#d33c3c;--bad-soft:#fde8e8;--r:14px;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5}
+header{background:var(--dark);color:#fff;position:sticky;top:0;z-index:10}
+.top{max-width:960px;margin:auto;display:flex;align-items:center;gap:14px;padding:12px 18px}
+.logo{width:42px;height:42px;border-radius:10px;background:#fff;color:var(--dark);display:grid;place-items:center;font-weight:800;font-size:19px;line-height:1;flex-shrink:0}
+.logo small{display:block;font-size:6.5px;font-weight:700;letter-spacing:.3px;margin-top:2px;color:var(--accent)}
+.top h1{font-size:18px;margin:0}.top p{margin:0;font-size:12px;opacity:.75}
+.prog{margin-left:auto;text-align:right;font-size:12px;min-width:120px}
+.bar{height:6px;background:#ffffff30;border-radius:4px;margin-top:4px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:#5ee0a0;transition:width .3s}
+nav{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:66px;z-index:9}
+nav .in{max-width:960px;margin:auto;display:flex;gap:4px;padding:8px 14px;overflow-x:auto}
+nav a{padding:6px 12px;border-radius:999px;text-decoration:none;color:var(--muted);font-size:14px;white-space:nowrap}
+nav a.on{background:var(--dark);color:#fff}
+main{max-width:960px;margin:auto;padding:18px}
+.view{display:none}.view.on{display:block}
+.card{background:var(--card);border-radius:var(--r);padding:20px 22px;margin-bottom:18px;box-shadow:0 1px 3px #0000000f}
+.eyebrow{font-size:11px;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);font-weight:700}
+.tag{display:inline-block;font-size:11px;font-weight:700;text-transform:uppercase;padding:3px 9px;border-radius:999px;background:var(--accent-soft);color:var(--accent);margin-bottom:6px;margin-right:6px}
+.tag.hl{background:var(--hl-soft);color:#a86700}
+.tag.ok{background:var(--ok-soft);color:var(--ok)}
+h2{margin:4px 0 8px;font-size:22px}h3{margin:4px 0 8px;font-size:18px}
+.muted{color:var(--muted);font-size:14px}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:8px 0}
+.chip{min-width:36px;height:34px;padding:0 10px;border-radius:8px;display:inline-grid;place-items:center;font-weight:700;background:var(--accent-soft);color:var(--accent);font-family:ui-monospace,Consolas,monospace;font-size:15px}
+.chip.low{background:var(--hl-soft);color:#a86700}
+.chip.ok{background:var(--ok-soft);color:var(--ok)}
+.chip.dark{background:var(--dark);color:#fff}
+button,.btn{font:inherit;font-size:14px;padding:8px 14px;border-radius:9px;border:0;background:var(--dark);color:#fff;cursor:pointer}
+button.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
+button.accent{background:var(--accent);color:#fff}
+button:hover{opacity:.9}
+input[type=text],input[type=number],select{font:inherit;font-size:14px;padding:7px 10px;border:1.5px solid var(--line);border-radius:9px;background:#fff;color:var(--ink)}
+input[type=text]:focus,input[type=number]:focus,select:focus{outline:none;border-color:var(--accent)}
+input.num{width:96px;font-weight:600;text-align:right}
+input[type=range]{width:100%;accent-color:var(--accent);margin:4px 0}
+.field{margin-bottom:12px}
+.field label{display:flex;justify-content:space-between;font-size:13px;font-weight:600;margin-bottom:4px;color:var(--ink)}
+.field-row{display:flex;gap:8px;align-items:center}
+.field-row input{flex:1;min-width:0}
+.field-row select{width:auto;flex-shrink:0}
+.info{background:var(--accent-soft);border-radius:10px;padding:10px 14px;font-size:14px}
+.formula-box{background:#f7f8fb;border:1.5px solid var(--line);border-radius:12px;padding:12px 16px;font-family:ui-monospace,Consolas,monospace;font-size:18px;font-weight:700;text-align:center;margin:10px 0}
+.formula-box .v{color:var(--accent)}.formula-box .s0{color:#b87000}
+.answer{display:none;background:var(--ok-soft);border-left:4px solid var(--ok);padding:10px 14px;border-radius:8px;margin-top:10px;font-size:14px}
+.answer.tip{background:var(--hl-soft);border-left-color:var(--hl)}
+.answer.show{display:block}
+.mc label{display:block;border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;margin:7px 0;cursor:pointer;font-size:14px}
+.mc label:hover{border-color:var(--accent)}
+.mc input{margin-right:8px}
+.mc label.right{border-color:var(--ok);background:var(--ok-soft)}
+.mc label.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.fb{font-size:14px;font-weight:600;margin-left:6px}
+.fb.ok{color:var(--ok)}.fb.no{color:var(--bad)}
+.done-badge{display:none;font-size:12px;background:var(--ok);color:#fff;border-radius:999px;padding:2px 9px;margin-left:6px;vertical-align:middle}
+.done .done-badge{display:inline-block}
+table{border-collapse:collapse;font-size:14px;width:100%}
+th,td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:left}
+th{font-size:12px;color:var(--muted);text-transform:uppercase}
+td.code{font-family:ui-monospace,Consolas,monospace;font-weight:700}
+.stations{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.station{display:block;border:1.5px solid var(--line);border-radius:12px;padding:14px;text-decoration:none;color:inherit;transition:border-color .15s}
+.station:hover{border-color:var(--accent)}
+.station .eyebrow{color:var(--accent)}
+.task{border-top:1px dashed var(--line);padding:14px 0}
+.task:first-of-type{border-top:0;padding-top:4px}
+.switch{display:inline-flex;background:#eef0f5;border-radius:999px;padding:3px}
+.switch button{background:transparent;color:var(--muted);padding:6px 14px;border-radius:999px;font-size:13px;font-weight:600}
+.switch button.on{background:var(--dark);color:#fff}
+.two{display:grid;grid-template-columns:1fr 1.25fr;gap:20px;align-items:start}
+.two-eq{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
+.svg-wrap{background:#fbfcfe;border:1.5px solid var(--line);border-radius:12px;padding:8px;overflow:hidden}
+.svg-wrap svg{display:block;width:100%;height:auto}
+.res-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:10px}
+.res-box{background:#f7f8fb;border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.res-box small{display:block;font-size:11px;color:var(--muted);text-transform:uppercase;font-weight:700}
+.res-box b{font-size:17px;font-family:ui-monospace,Consolas,monospace;color:var(--ink)}
+.conv-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin-top:10px}
+.conv-box{border:1.5px solid var(--line);border-radius:12px;padding:14px;background:#fbfcfe}
+.conv-box h4{margin:0 0 8px;font-size:14px;color:var(--muted);text-transform:uppercase;letter-spacing:.4px}
+.lvl-box{display:none}.lvl-box.on{display:block}
+@media(max-width:720px){
+  .two,.two-eq{grid-template-columns:1fr}
+  nav{top:66px}
+}
+footer{max-width:960px;margin:0 auto 30px;padding:0 18px;font-size:12px;color:var(--muted);display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+footer button{margin-left:auto}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="top">
+    <div class="logo"><div>v<small>s=v·t+s₀</small></div></div>
+    <div>
+      <h1>Bewegungs-Labor</h1>
+      <p>Gleichmäßige Geschwindigkeit · Graph · Einheiten</p>
+    </div>
+    <div class="prog">
+      <span id="progTxt">0 / 12</span>
+      <div class="bar"><i id="progBar"></i></div>
+    </div>
+  </div>
+</header>
+
+<nav><div class="in">
+  <a href="#start" data-v="start">Start & Labor</a>
+  <a href="#einheiten" data-v="einheiten">1 · Einheiten</a>
+  <a href="#graph" data-v="graph">2 · Graph & Steigung</a>
+  <a href="#aufgaben" data-v="aufgaben">3 · Aufgaben</a>
+  <a href="#formeln" data-v="formeln">Formelsammlung</a>
+</div></nav>
+
+<main>
+<!-- ===================== START & LABOR ===================== -->
+<section class="view" id="v-start">
+  <div class="card">
+    <div class="eyebrow">Physik & Mathematik · Gleichförmige Bewegung</div>
+    <h2>Wie beschreibt man eine gleichmäßige Bewegung?</h2>
+    <p>Bewegt sich ein Fahrrad, Auto oder Zug immer mit derselben Geschwindigkeit <b>v</b>, spricht man von einer <b>gleichförmigen Bewegung</b>. In jeder Sekunde (oder Stunde) kommt genau dieselbe Strecke dazu. Startet man nicht bei 0, zählt noch der Anfangsort <b>s₀</b> dazu.</p>
+    <div class="row">
+      <span class="chip">Physik: s = v · t + s₀</span>
+      <span class="muted">entspricht genau</span>
+      <span class="chip low">Mathe: y = m · x + b</span>
+    </div>
+    <p class="muted">Die Geschwindigkeit <b>v</b> ist im Zeit-Weg-Diagramm die <b>Steigung m</b> der Geraden. Der Anfangsort <b>s₀</b> ist der <b>y-Achsenabschnitt b</b>.</p>
+  </div>
+
+  <div class="card">
+    <div class="row" style="justify-content:space-between;margin-top:0">
+      <div>
+        <span class="tag">Ausprobieren</span>
+        <h3 style="margin:2px 0">Interaktives Bewegungs-Labor</h3>
+      </div>
+      <div class="switch" id="labModeSw">
+        <button data-m="phys" class="on">Physik (s = v·t + s₀)</button>
+        <button data-m="math">Mathe (y = m·x + b)</button>
+      </div>
+    </div>
+    <p class="muted" style="margin-top:0">Wähle ein Beispiel oder verändere Werte, Eingabe- und Achsen-Einheiten – der Graph passt sich sofort an.</p>
+
+    <div class="row" style="margin-bottom:14px">
+      <label for="labPreset" class="muted"><b>Beispiel laden:</b></label>
+      <select id="labPreset">
+        <option value="custom">Eigene Werte</option>
+        <option value="rad">Basis: Radfahrer (5 m/s, Start 0 m, 20 s)</option>
+        <option value="fuss">Basis: Fußgänger (1,5 m/s, Start 0 m, 2 min)</option>
+        <option value="auto">Erweitert: Auto mit Vorsprung (72 km/h, Start 10 km, 1,5 h)</option>
+        <option value="zug">Erweitert: Zug (30 m/s, Start 0,5 km, 5 min)</option>
+      </select>
+    </div>
+
+    <div class="two">
+      <div>
+        <div class="field">
+          <label><span id="lblV">Geschwindigkeit v</span><span class="muted" id="vSub"></span></label>
+          <div class="field-row">
+            <input type="number" id="labV" value="5" step="any" min="0">
+            <select id="labVUnit">
+              <option value="m/s">m/s</option>
+              <option value="km/h">km/h</option>
+            </select>
+          </div>
+          <input type="range" id="labVRange" min="0" max="120" step="0.5" value="5">
+        </div>
+
+        <div class="field">
+          <label><span id="lblS0">Anfangsort s₀</span><span class="muted" id="s0Sub"></span></label>
+          <div class="field-row">
+            <input type="number" id="labS0" value="20" step="any" min="0">
+            <select id="labS0Unit">
+              <option value="m">m</option>
+              <option value="km">km</option>
+            </select>
+          </div>
+          <input type="range" id="labS0Range" min="0" max="100" step="1" value="20">
+        </div>
+
+        <div class="field">
+          <label><span id="lblT">Zeit t</span><span class="muted" id="tSub"></span></label>
+          <div class="field-row">
+            <input type="number" id="labT" value="10" step="any" min="0.1">
+            <select id="labTUnit">
+              <option value="s">s (Sekunden)</option>
+              <option value="min">min (Minuten)</option>
+              <option value="h">h (Stunden)</option>
+            </select>
+          </div>
+          <input type="range" id="labTRange" min="1" max="60" step="0.5" value="10">
+        </div>
+
+        <div class="info" style="margin-top:10px">
+          <b>Achsen-Einheiten im Graphen:</b>
+          <div class="row" style="margin:6px 0 2px">
+            <label class="muted">x-Achse (Zeit):
+              <select id="axT">
+                <option value="s">s</option>
+                <option value="min">min</option>
+                <option value="h">h</option>
+              </select>
+            </label>
+            <label class="muted">y-Achse (Strecke):
+              <select id="axS">
+                <option value="m">m</option>
+                <option value="km">km</option>
+              </select>
+            </label>
+          </div>
+          <label style="display:inline-flex;align-items:center;gap:6px;margin-top:6px;cursor:pointer">
+            <input type="checkbox" id="labTri" checked> Steigungsdreieck einblenden
+          </label>
+        </div>
+      </div>
+
+      <div>
+        <div class="formula-box" id="labEq">s = 5 · t + 20</div>
+        <div class="svg-wrap" id="labSvg"></div>
+        <div class="res-grid" id="labRes"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Deine Entdeckungsreise</h3>
+    <p class="muted">Arbeite die Stationen der Reihe nach durch – dein Fortschritt oben rechts wird automatisch gespeichert.</p>
+    <div class="stations">
+      <a class="station" href="#einheiten"><div class="eyebrow">Station 1</div><b>Einheiten sicher umrechnen</b></a>
+      <a class="station" href="#graph"><div class="eyebrow">Station 2</div><b>Graph, Steigungsdreieck &amp; y = mx + b</b></a>
+      <a class="station" href="#aufgaben"><div class="eyebrow">Station 3</div><b>Rechen- &amp; Textaufgaben (Basis / Erweitert)</b></a>
+      <a class="station" href="#formeln"><div class="eyebrow">Nachschlagen</div><b>Formelsammlung &amp; Spickzettel</b></a>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== STATION 1: EINHEITEN ===================== -->
+<section class="view" id="v-einheiten">
+  <div class="card">
+    <span class="tag">Ausprobieren</span>
+    <h3>Einheiten-Wandler</h3>
+    <p class="muted">Gib einen beliebigen Wert ein und beobachte, wie Strecke, Zeit und Geschwindigkeit umgerechnet werden.</p>
+    <div class="conv-grid">
+      <div class="conv-box">
+        <h4>Strecke (s)</h4>
+        <div class="field-row">
+          <input type="text" inputmode="decimal" id="cS" value="1500">
+          <select id="cSU">
+            <option value="m">m</option>
+            <option value="km">km</option>
+          </select>
+        </div>
+        <div class="muted" id="cSOut" style="margin-top:8px"></div>
+      </div>
+      <div class="conv-box">
+        <h4>Zeit (t)</h4>
+        <div class="field-row">
+          <input type="text" inputmode="decimal" id="cT" value="30">
+          <select id="cTU">
+            <option value="s">s</option>
+            <option value="min" selected>min</option>
+            <option value="h">h</option>
+          </select>
+        </div>
+        <div class="muted" id="cTOut" style="margin-top:8px"></div>
+      </div>
+      <div class="conv-box">
+        <h4>Geschwindigkeit (v)</h4>
+        <div class="field-row">
+          <input type="text" inputmode="decimal" id="cV" value="36">
+          <select id="cVU">
+            <option value="m/s">m/s</option>
+            <option value="km/h" selected>km/h</option>
+          </select>
+        </div>
+        <div class="muted" id="cVOut" style="margin-top:8px"></div>
+      </div>
+    </div>
+    <p class="info" style="margin-top:14px"><b>Merksatz für Geschwindigkeit:</b> Von <b>m/s</b> nach <b>km/h</b> rechnest du <b>· 3,6</b> (die Zahl wird größer). Von <b>km/h</b> nach <b>m/s</b> rechnest du <b>: 3,6</b> (die Zahl wird kleiner).</p>
+  </div>
+
+  <div class="card" id="t1">
+    <span class="tag">Aufgabe 1</span><span class="done-badge">✓ erledigt</span>
+    <h3>Warum eigentlich 3,6?</h3>
+    <p><b>Ein Fahrrad fährt genau 1 m/s (also 1 Meter in 1 Sekunde). Wie viele Kilometer schafft es in 1 Stunde (3600 Sekunden)?</b></p>
+    <div class="mc" data-task="1" data-right="b">
+      <label><input type="radio" name="mc1" value="a">0,36 km/h – weil 1 km = 1000 m sind.</label>
+      <label><input type="radio" name="mc1" value="b">3,6 km/h – weil es in 3600 s genau 3600 m = 3,6 km zurücklegt.</label>
+      <label><input type="radio" name="mc1" value="c">60 km/h – weil eine Stunde 60 Minuten hat.</label>
+    </div>
+    <button class="ghost" data-reveal="ans1">Erklärung anzeigen</button>
+    <div class="answer" id="ans1">In 1 Sekunde legt man 1 m zurück. Eine Stunde hat 60 · 60 = 3600 Sekunden. Also schafft man in 1 Stunde genau 3600 m = 3,6 km. Daher gilt: <b>1 m/s = 3,6 km/h</b>.</div>
+  </div>
+
+  <div class="card">
+    <span class="tag">Aufgabe 2</span>
+    <h3>Einheiten umrechnen (4 Prüfungsaufgaben)</h3>
+    <p class="muted">Rechne die Werte um. Du darfst Punkt oder Komma verwenden (z. B. <code>1,5</code>).</p>
+    <div id="unitTasks"></div>
+  </div>
+
+  <div class="card">
+    <div class="row" style="justify-content:space-between;margin-top:0">
+      <div>
+        <h3 style="margin:0">Mehr Übung: Einheiten-Trainer</h3>
+        <p class="muted" style="margin:2px 0 0">Endlos neue Umrechnungsaufgaben zum Trainieren.</p>
+      </div>
+      <div class="switch" id="unitLvlSw">
+        <button data-l="basis" class="on">Basis (HS)</button>
+        <button data-l="erw">Erweitert (RS)</button>
+      </div>
+    </div>
+    <div id="unitRand" style="margin-top:10px"></div>
+    <button class="ghost" id="unitNew">Neue Aufgabe</button>
+  </div>
+</section>
+
+<!-- ===================== STATION 2: GRAPH & STEIGUNG ===================== -->
+<section class="view" id="v-graph">
+  <div class="card">
+    <span class="tag">Entdecken</span>
+    <h3>Physik trifft Mathematik: Das Steigungsdreieck</h3>
+    <p>Im <b>Zeit-Weg-Diagramm</b> entsteht bei gleichmäßiger Geschwindigkeit immer eine <b>Gerade</b>. Zeichnet man ein <b>Steigungsdreieck</b> ein, liest man direkt die Geschwindigkeit ab:</p>
+    <div class="two-eq" style="margin-top:12px">
+      <div>
+        <div class="row" style="margin-top:0">
+          <div class="switch" id="gDemoSw">
+            <button data-m="phys" class="on">Physik-Beschriftung</button>
+            <button data-m="math">Mathe-Beschriftung</button>
+          </div>
+        </div>
+        <div class="field" style="margin-top:10px">
+          <label><span>Geschwindigkeit v (Steigung m):</span><b id="gdVVal">4 m/s</b></label>
+          <input type="range" id="gdV" min="1" max="10" step="1" value="4">
+        </div>
+        <div class="field">
+          <label><span>Anfangsort s₀ (y-Achsenabschnitt b):</span><b id="gdS0Val">10 m</b></label>
+          <input type="range" id="gdS0" min="0" max="40" step="5" value="10">
+        </div>
+        <table style="margin-top:12px">
+          <tr><th>Physik (Bewegung)</th><th>Mathematik (Gerade)</th></tr>
+          <tr><td>Zeit <b>t</b> (waagerecht)</td><td>x-Wert <b>x</b></td></tr>
+          <tr><td>Strecke <b>s</b> (senkrecht)</td><td>y-Wert <b>y</b></td></tr>
+          <tr><td><span class="chip">v = Δs / Δt</span></td><td><span class="chip">m = Δy / Δx</span></td></tr>
+          <tr><td><span class="chip low">Anfangsort s₀</span></td><td><span class="chip low">y-Achsenabschnitt b</span></td></tr>
+        </table>
+      </div>
+      <div>
+        <div class="formula-box" id="gdEq">s = 4 · t + 10</div>
+        <div class="svg-wrap" id="gdSvg"></div>
+        <p class="info" style="margin-top:10px" id="gdInfo"></p>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" id="t6">
+    <span class="tag">Aufgabe 3</span><span class="done-badge">✓ erledigt</span>
+    <h3>Zusammenhang erkennen</h3>
+    <p><b>Zwei Fahrzeuge starten am selben Ort. Im Zeit-Weg-Diagramm verläuft die Gerade von Fahrzeug A deutlich steiler als die von Fahrzeug B. Was bedeutet das?</b></p>
+    <div class="mc" data-task="6" data-right="a">
+      <label><input type="radio" name="mc6" value="a">Fahrzeug A ist schneller – eine größere Steigung m bedeutet eine größere Geschwindigkeit v.</label>
+      <label><input type="radio" name="mc6" value="b">Fahrzeug A fährt bergauf und wird deshalb langsamer.</label>
+      <label><input type="radio" name="mc6" value="c">Fahrzeug A hatte einen größeren Anfangsort s₀ (Vorsprung).</label>
+    </div>
+  </div>
+
+  <div class="card" id="t7">
+    <span class="tag ok">Basis · Aufgabe 4a</span><span class="done-badge">✓ erledigt</span>
+    <h3>Geschwindigkeit am Graphen ablesen (ohne Vorsprung)</h3>
+    <p>Lies am Diagramm ab, welche Strecke in einer bestimmten Zeit zurückgelegt wird, und bestimme die Geschwindigkeit <b>v</b> (in m/s). Brauchst du Hilfe, blende das Steigungsdreieck ein.</p>
+    <div class="two">
+      <div>
+        <div class="svg-wrap" id="gTask1Svg"></div>
+        <div class="row"><button class="ghost" id="gTask1TriBtn">Hilfe: Steigungsdreieck einblenden</button></div>
+      </div>
+      <div>
+        <div class="row">Anfangsort <b>s₀</b> = <input type="text" inputmode="decimal" class="num" id="gT1S0" placeholder="m"> m</div>
+        <div class="row">Geschwindigkeit <b>v</b> = <input type="text" inputmode="decimal" class="num" id="gT1V" placeholder="m/s"> m/s</div>
+        <div class="row"><button id="gT1Check">Prüfen</button><span class="fb" id="gT1Fb"></span></div>
+        <button class="ghost" data-reveal="ansG1" style="margin-top:8px">Lösungsweg anzeigen</button>
+        <div class="answer" id="ansG1">Die Gerade startet im Ursprung: <b>s₀ = 0 m</b>. In <b>Δt = 5 s</b> steigt die Strecke um <b>Δs = 20 m</b>. Also ist <b>v = 20 m / 5 s = 4 m/s</b>. Gleichung: <code>s = 4 · t</code>.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" id="t8">
+    <span class="tag hl">Erweitert · Aufgabe 4b</span><span class="done-badge">✓ erledigt</span>
+    <h3>Gleichung am Graphen ablesen (mit Anfangsort s₀)</h3>
+    <p>Hier startet das Fahrzeug nicht bei 0 m. Bestimme den Anfangsort <b>s₀</b> (y-Achsenabschnitt b) und die Geschwindigkeit <b>v</b> (Steigung m).</p>
+    <div class="two">
+      <div>
+        <div class="svg-wrap" id="gTask2Svg"></div>
+        <div class="row"><button class="ghost" id="gTask2TriBtn">Hilfe: Steigungsdreieck einblenden</button></div>
+      </div>
+      <div>
+        <div class="row">Anfangsort <b>s₀</b> (= b) = <input type="text" inputmode="decimal" class="num" id="gT2S0" placeholder="m"> m</div>
+        <div class="row">Geschwindigkeit <b>v</b> (= m) = <input type="text" inputmode="decimal" class="num" id="gT2V" placeholder="m/s"> m/s</div>
+        <div class="row"><button id="gT2Check">Prüfen</button><span class="fb" id="gT2Fb"></span></div>
+        <button class="ghost" data-reveal="ansG2" style="margin-top:8px">Lösungsweg anzeigen</button>
+        <div class="answer" id="ansG2">Am Schnittpunkt mit der senkrechten Achse (bei t = 0 s) liest man <b>s₀ = 20 m</b> ab. Im Steigungsdreieck geht es um <b>Δt = 4 s</b> nach rechts und um <b>Δs = 24 m</b> (von 20 m auf 44 m) nach oben: <b>v = 24 / 4 = 6 m/s</b>. Gleichung: <code>s = 6 · t + 20</code>.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="row" style="justify-content:space-between;margin-top:0">
+      <div>
+        <h3 style="margin:0">Mehr Übung: Zufallsgraph ablesen</h3>
+        <p class="muted" style="margin:2px 0 0">Immer neue Diagramme zum Üben.</p>
+      </div>
+      <div class="switch" id="gRandSw">
+        <button data-l="basis" class="on">Basis (s₀ = 0)</button>
+        <button data-l="erw">Erweitert (mit s₀)</button>
+      </div>
+    </div>
+    <div class="two" style="margin-top:10px">
+      <div class="svg-wrap" id="gRandSvg"></div>
+      <div>
+        <div class="row">Anfangsort <b>s₀</b> = <input type="text" inputmode="decimal" class="num" id="gRS0"> m</div>
+        <div class="row">Geschwindigkeit <b>v</b> = <input type="text" inputmode="decimal" class="num" id="gRV"> m/s</div>
+        <div class="row">
+          <button id="gRCheck">Prüfen</button>
+          <button class="ghost" id="gRTriBtn">Steigungsdreieck</button>
+          <button class="ghost" id="gRNew">Neuer Graph</button>
+        </div>
+        <div class="fb" id="gRFb" style="margin:6px 0 0"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== STATION 3: AUFGABEN ===================== -->
+<section class="view" id="v-aufgaben">
+  <div class="card">
+    <div class="row" style="justify-content:space-between;margin-top:0">
+      <div>
+        <div class="eyebrow">Differenzierte Aufgaben</div>
+        <h2 style="margin-bottom:4px">Rechnen mit der Geschwindigkeit</h2>
+      </div>
+      <div class="switch" id="taskFilterSw">
+        <button data-f="all" class="on">Alle zeigen</button>
+        <button data-f="basis">Nur Basis (HS)</button>
+        <button data-f="erw">Nur Erweitert (RS)</button>
+      </div>
+    </div>
+    <p class="muted" style="margin:0">Löse alle 4 Aufgaben, um Station 3 abzuschließen. Zu jeder Aufgabe kannst du einen Tipp und den passenden Graphen einblenden.</p>
+  </div>
+
+  <!-- Aufgabe 5 (Basis 1) -->
+  <div class="card calc-card" data-lvl="basis" id="t9">
+    <span class="tag ok">Basisniveau (HS) · Aufgabe 5</span><span class="done-badge">✓ erledigt</span>
+    <h3>Radfahrt ohne Vorsprung</h3>
+    <p>Lea fährt mit ihrem Fahrrad gleichmäßig mit <b>v = 6 m/s</b>. Sie startet bei <b>s₀ = 0 m</b> und fährt <b>t = 25 s</b> lang. Welche Strecke <b>s</b> legt sie zurück?</p>
+    <div class="row">
+      s = <input type="text" inputmode="decimal" class="num" id="q9"> m
+      <button data-q="9" data-ans="150">Prüfen</button>
+      <button class="ghost" data-reveal="tip9">Tipp</button>
+      <button class="ghost" data-reveal="sol9">Lösungsweg &amp; Graph</button>
+      <span class="fb" id="fb9"></span>
+    </div>
+    <div class="answer tip" id="tip9">Alle Einheiten passen schon zusammen (m/s und s). Benutze einfach <b>s = v · t</b>.</div>
+    <div class="answer" id="sol9">
+      <div><b>Rechnung:</b> s = 6 m/s · 25 s = <b>150 m</b>.</div>
+      <div class="svg-wrap" id="sol9Svg" style="margin-top:10px;max-width:460px"></div>
+    </div>
+  </div>
+
+  <!-- Aufgabe 6 (Basis 2) -->
+  <div class="card calc-card" data-lvl="basis" id="t10">
+    <span class="tag ok">Basisniveau (HS) · Aufgabe 6</span><span class="done-badge">✓ erledigt</span>
+    <h3>Landstraße mit Einheitenumrechnung</h3>
+    <p>Ein Auto fährt auf einer geraden Landstraße konstant mit <b>v = 80 km/h</b>. Wie viele <b>Kilometer</b> legt es in <b>t = 30 min</b> zurück?</p>
+    <div class="row">
+      s = <input type="text" inputmode="decimal" class="num" id="q10"> km
+      <button data-q="10" data-ans="40">Prüfen</button>
+      <button class="ghost" data-reveal="tip10">Tipp</button>
+      <button class="ghost" data-reveal="sol10">Lösungsweg &amp; Graph</button>
+      <span class="fb" id="fb10"></span>
+    </div>
+    <div class="answer tip" id="tip10">Wandle zuerst die Zeit in Stunden um: <b>30 min = 0,5 h</b>. Rechne dann s = v · t.</div>
+    <div class="answer" id="sol10">
+      <div><b>Rechnung:</b> 30 min = 0,5 h → s = 80 km/h · 0,5 h = <b>40 km</b>.</div>
+      <div class="svg-wrap" id="sol10Svg" style="margin-top:10px;max-width:460px"></div>
+    </div>
+  </div>
+
+  <!-- Aufgabe 7 (Erweitert 1) -->
+  <div class="card calc-card" data-lvl="erw" id="t11">
+    <span class="tag hl">Erweitertes Niveau (RS) · Aufgabe 7</span><span class="done-badge">✓ erledigt</span>
+    <h3>Autobahnfahrt mit Anfangsort s₀</h3>
+    <p>Ein LKW passiert um 12:00 Uhr das Kilometerschild <b>s₀ = 15 km</b> und fährt gleichmäßig mit <b>v = 90 km/h</b> weiter. Bei welchem Kilometerschild <b>s</b> befindet er sich nach <b>t = 1 h 30 min</b>?</p>
+    <div class="row">
+      s = <input type="text" inputmode="decimal" class="num" id="q11"> km
+      <button data-q="11" data-ans="150">Prüfen</button>
+      <button class="ghost" data-reveal="tip11">Tipp</button>
+      <button class="ghost" data-reveal="sol11">Lösungsweg &amp; Graph</button>
+      <span class="fb" id="fb11"></span>
+    </div>
+    <div class="answer tip" id="tip11">Wandle 1 h 30 min in <b>1,5 h</b> um und setze in <b>s = v · t + s₀</b> ein.</div>
+    <div class="answer" id="sol11">
+      <div><b>Rechnung:</b> s = 90 km/h · 1,5 h + 15 km = 135 km + 15 km = <b>150 km</b> (entspricht y = 90x + 15).</div>
+      <div class="svg-wrap" id="sol11Svg" style="margin-top:10px;max-width:460px"></div>
+    </div>
+  </div>
+
+  <!-- Aufgabe 8 (Erweitert 2) -->
+  <div class="card calc-card" data-lvl="erw" id="t12">
+    <span class="tag hl">Erweitertes Niveau (RS) · Aufgabe 8</span><span class="done-badge">✓ erledigt</span>
+    <h3>Geschwindigkeit berechnen &amp; umrechnen</h3>
+    <p>Ein Läufer startet bei der Markierung <b>s₀ = 200 m</b> und läuft gleichmäßig weiter. Nach genau <b>t = 2 min</b> überquert er die Markierung <b>s = 800 m</b>. Berechne seine Geschwindigkeit <b>v</b> in <b>m/s</b> und in <b>km/h</b>.</p>
+    <div class="row">
+      v = <input type="text" inputmode="decimal" class="num" id="q12ms"> m/s
+      &nbsp;=&nbsp;
+      <input type="text" inputmode="decimal" class="num" id="q12kmh"> km/h
+      <button id="q12Btn">Prüfen</button>
+      <button class="ghost" data-reveal="tip12">Tipp</button>
+      <button class="ghost" data-reveal="sol12">Lösungsweg &amp; Graph</button>
+      <span class="fb" id="fb12"></span>
+    </div>
+    <div class="answer tip" id="tip12">Bestimme zuerst die zurückgelegte Strecke Δs = 800 m − 200 m und rechne 2 min in Sekunden um (120 s). Dann v = Δs / Δt und für km/h mal 3,6.</div>
+    <div class="answer" id="sol12">
+      <div><b>Rechnung:</b> Δs = 800 m − 200 m = 600 m; t = 2 min = 120 s → v = 600 m / 120 s = <b>5 m/s</b>. In km/h: 5 · 3,6 = <b>18 km/h</b>.</div>
+      <div class="svg-wrap" id="sol12Svg" style="margin-top:10px;max-width:460px"></div>
+    </div>
+  </div>
+
+  <!-- Zufallsgenerator -->
+  <div class="card">
+    <div class="row" style="justify-content:space-between;margin-top:0">
+      <div>
+        <h3 style="margin:0">Mehr Übung: Zufallsaufgaben</h3>
+        <p class="muted" style="margin:2px 0 0">Wähle dein Niveau und trainiere mit neuen Zahlen.</p>
+      </div>
+      <div class="switch" id="calcRandSw">
+        <button data-l="basis" class="on">Basis (HS)</button>
+        <button data-l="erw">Erweitert (RS)</button>
+      </div>
+    </div>
+    <p id="crText" style="margin-top:12px"></p>
+    <div class="row">
+      Antwort: <input type="text" inputmode="decimal" class="num" id="crIn"> <b id="crUnit">m</b>
+      <button id="crCheck">Prüfen</button>
+      <button class="ghost" id="crShowGraph">Graph zeigen</button>
+      <button class="ghost" id="crNew">Neue Aufgabe</button>
+      <span class="fb" id="crFb"></span>
+    </div>
+    <div id="crGraphBox" style="display:none;max-width:480px;margin-top:12px" class="svg-wrap"></div>
+  </div>
+</section>
+
+<!-- ===================== FORMELSAMMLUNG ===================== -->
+<section class="view" id="v-formeln">
+  <div class="card">
+    <div class="eyebrow">Nachschlagen</div>
+    <h2>Formeln für gleichmäßige Bewegung</h2>
+    <p class="muted">Achte vor dem Einsetzen immer darauf, dass alle Einheiten zusammenpassen (entweder <b>m, s, m/s</b> oder <b>km, h, km/h</b>).</p>
+    <div style="overflow-x:auto">
+      <table>
+        <tr><th>Gesucht</th><th>Ohne Vorsprung (s₀ = 0)</th><th>Mit Anfangsort s₀</th><th>Mathematik-Entsprechung</th></tr>
+        <tr><td><b>Strecke s</b></td><td class="code">s = v · t</td><td class="code">s = v · t + s₀</td><td class="code">y = m · x + b</td></tr>
+        <tr><td><b>Geschwindigkeit v</b></td><td class="code">v = s / t</td><td class="code">v = (s − s₀) / t = Δs / Δt</td><td class="code">m = Δy / Δx</td></tr>
+        <tr><td><b>Zeit t</b></td><td class="code">t = s / v</td><td class="code">t = (s − s₀) / v</td><td class="code">x = (y − b) / m</td></tr>
+        <tr><td><b>Anfangsort s₀</b></td><td class="code">s₀ = 0</td><td class="code">s₀ = s − v · t</td><td class="code">b = y − m · x</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Einheiten umrechnen</h3>
+    <div style="overflow-x:auto">
+      <table>
+        <tr><th>Größe</th><th>Umrechnung</th><th>Merksatz</th></tr>
+        <tr><td><b>Strecke s</b></td><td class="code">1 km = 1000 m</td><td>km → m: <b>· 1000</b> &nbsp;|&nbsp; m → km: <b>: 1000</b></td></tr>
+        <tr><td><b>Zeit t</b></td><td class="code">1 h = 60 min = 3600 s</td><td>h → min → s: jeweils <b>· 60</b> &nbsp;|&nbsp; zurück: <b>: 60</b></td></tr>
+        <tr><td><b>Geschwindigkeit v</b></td><td class="code">1 m/s = 3,6 km/h</td><td>m/s → km/h: <b>· 3,6</b> &nbsp;|&nbsp; km/h → m/s: <b>: 3,6</b></td></tr>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Typische Geschwindigkeiten zum Einschätzen</h3>
+    <div style="overflow-x:auto">
+      <table>
+        <tr><th>Beispiel</th><th>in m/s</th><th>in km/h</th></tr>
+        <tr><td>Fußgänger (gemütlich)</td><td class="code">1,4 m/s</td><td class="code">5 km/h</td></tr>
+        <tr><td>Fahrrad (Alltag)</td><td class="code">5 m/s</td><td class="code">18 km/h</td></tr>
+        <tr><td>Sprint (100 m Weltklasse)</td><td class="code">10 m/s</td><td class="code">36 km/h</td></tr>
+        <tr><td>Auto (Innerorts)</td><td class="code">13,9 m/s</td><td class="code">50 km/h</td></tr>
+        <tr><td>Auto (Landstraße)</td><td class="code">27,8 m/s</td><td class="code">100 km/h</td></tr>
+        <tr><td>ICE (Schnellstrecke)</td><td class="code">69,4 m/s</td><td class="code">250 km/h</td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <span>Bewegungs-Labor · Interaktive Lern-App für Physik &amp; Mathematik (Gleichförmige Bewegung).</span>
+  <button class="ghost" id="resetBtn">Fortschritt zurücksetzen</button>
+</footer>
+
+<script>
+/* ---------- Hilfsfunktionen ---------- */
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const num = v => parseFloat(String(v).trim().replace(',', '.'));
+const fmt = (n, d=2) => {
+  if(!isFinite(n)) return '0';
+  const r = Math.round(n * Math.pow(10, d)) / Math.pow(10, d);
+  return String(r).replace('.', ',');
+};
+const closeTo = (a, b, tol=0.05) => isFinite(a) && Math.abs(a - b) <= Math.max(tol, Math.abs(b) * 0.015);
+const rnd = a => a[Math.floor(Math.random() * a.length)];
+
+const T_FACT = { s: 1, min: 60, h: 3600 };
+const S_FACT = { m: 1, km: 1000 };
+
+/* ---------- Fortschritt ---------- */
+const TOTAL = 12;
+let done = {};
+try{ done = JSON.parse(localStorage.getItem('geschwindigkeitsLaborDone') || '{}'); }catch(e){}
+function save(){ try{ localStorage.setItem('geschwindigkeitsLaborDone', JSON.stringify(done)); }catch(e){} }
+function mark(id){ done[id] = true; save(); updateProg(); }
+function updateProg(){
+  const n = Object.keys(done).length;
+  $('#progTxt').textContent = `${n} / ${TOTAL}`;
+  $('#progBar').style.width = (n / TOTAL * 100) + '%';
+  ['1','6','7','8','9','10','11','12'].forEach(k => {
+    const c = $('#t' + k);
+    if(c) c.classList.toggle('done', !!done[k]);
+  });
+}
+
+/* ---------- Navigation ---------- */
+function route(){
+  const v = (location.hash.slice(1) || 'start');
+  const ok = document.getElementById('v-' + v) ? v : 'start';
+  $$('.view').forEach(s => s.classList.toggle('on', s.id === 'v-' + ok));
+  $$('nav a').forEach(a => a.classList.toggle('on', a.dataset.v === ok));
+  window.scrollTo(0, 0);
+}
+window.addEventListener('hashchange', route);
+
+/* ---------- SVG Graph Renderer ---------- */
+function niceStep(maxVal, ticks=5){
+  if(maxVal <= 0) return 1;
+  const raw = maxVal / ticks;
+  const pow = Math.pow(10, Math.floor(Math.log10(raw)));
+  const norm = raw / pow;
+  const step = norm <= 1 ? 1 : norm <= 2 ? 2 : norm <= 5 ? 5 : 10;
+  return step * pow;
+}
+
+/*
+  opts: {
+    m: slope in axis units (s_ax per 1 t_ax),
+    b: y-intercept in axis units,
+    tPoint: optional highlighted x value,
+    maxX, maxY: optional explicit axis maxima,
+    xUnit: 's'|'min'|'h',
+    yUnit: 'm'|'km',
+    mode: 'phys'|'math',
+    showTri: boolean,
+    triX1, triX2: optional slope triangle x bounds
+  }
+*/
+function renderGraphSVG(opts){
+  const W = 460, H = 290;
+  const pad = { l: 58, r: 24, t: 22, b: 44 };
+  const gw = W - pad.l - pad.r;
+  const gh = H - pad.t - pad.b;
+
+  const m = Math.max(0, opts.m || 0);
+  const b = Math.max(0, opts.b || 0);
+  const tPt = opts.tPoint != null ? opts.tPoint : null;
+
+  let rawMaxX = opts.maxX || (tPt ? Math.max(tPt * 1.25, 1) : 10);
+  const stepX = niceStep(rawMaxX, 5);
+  const maxX = Math.ceil(rawMaxX / stepX) * stepX;
+
+  const yAtMaxX = m * maxX + b;
+  let rawMaxY = opts.maxY || Math.max(yAtMaxX * 1.12, b * 1.35, 10);
+  const stepY = niceStep(rawMaxY, 5);
+  const maxY = Math.ceil(rawMaxY / stepY) * stepY;
+
+  const X = x => pad.l + (x / maxX) * gw;
+  const Y = y => pad.t + gh - (y / maxY) * gh;
+
+  const isMath = opts.mode === 'math';
+  const xLabel = isMath ? 'x' : `Zeit t (${opts.xUnit || 's'})`;
+  const yLabel = isMath ? 'y' : `Strecke s (${opts.yUnit || 'm'})`;
+
+  let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Zeit-Weg-Diagramm">`;
+  svg += `<defs><marker id="arr" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#141a2b"/></marker></defs>`;
+
+  // Grid & ticks
+  for(let x = 0; x <= maxX + stepX * 0.001; x += stepX){
+    const px = X(x);
+    svg += `<line x1="${px}" y1="${pad.t}" x2="${px}" y2="${pad.t+gh}" stroke="#e7ebf3" stroke-width="1"/>`;
+    svg += `<text x="${px}" y="${pad.t+gh+16}" text-anchor="middle" font-size="11" fill="#5d6678">${fmt(x,2)}</text>`;
+  }
+  for(let y = 0; y <= maxY + stepY * 0.001; y += stepY){
+    const py = Y(y);
+    svg += `<line x1="${pad.l}" y1="${py}" x2="${pad.l+gw}" y2="${py}" stroke="#e7ebf3" stroke-width="1"/>`;
+    svg += `<text x="${pad.l-8}" y="${py+4}" text-anchor="end" font-size="11" fill="#5d6678">${fmt(y,2)}</text>`;
+  }
+
+  // Axes
+  svg += `<line x1="${pad.l}" y1="${pad.t+gh}" x2="${pad.l+gw+10}" y2="${pad.t+gh}" stroke="#141a2b" stroke-width="1.8" marker-end="url(#arr)"/>`;
+  svg += `<line x1="${pad.l}" y1="${pad.t+gh}" x2="${pad.l}" y2="${pad.t-10}" stroke="#141a2b" stroke-width="1.8" marker-end="url(#arr)"/>`;
+  svg += `<text x="${pad.l+gw}" y="${H-8}" text-anchor="end" font-size="12" font-weight="700" fill="#141a2b">${xLabel}</text>`;
+  svg += `<text x="${pad.l+8}" y="${pad.t-6}" text-anchor="start" font-size="12" font-weight="700" fill="#141a2b">${yLabel}</text>`;
+
+  // Line clipped to chart box
+  let xEnd = maxX;
+  let yEnd = m * xEnd + b;
+  if(yEnd > maxY && m > 0){
+    yEnd = maxY;
+    xEnd = (maxY - b) / m;
+  }
+
+  // Steigungsdreieck
+  if(opts.showTri && m > 0){
+    let x1 = opts.triX1 != null ? opts.triX1 : stepX;
+    let x2 = opts.triX2 != null ? opts.triX2 : Math.min(stepX * 3, xEnd);
+    if(x2 <= x1 || x2 > xEnd){ x1 = 0; x2 = Math.min(stepX * 2, xEnd); }
+    const y1 = m * x1 + b, y2 = m * x2 + b;
+    const dx = x2 - x1, dy = y2 - y1;
+    const p1x = X(x1), p1y = Y(y1), p2x = X(x2), p2y = Y(y2);
+    svg += `<polygon points="${p1x},${p1y} ${p2x},${p1y} ${p2x},${p2y}" fill="#fff3dc" fill-opacity="0.85"/>`;
+    svg += `<line x1="${p1x}" y1="${p1y}" x2="${p2x}" y2="${p1y}" stroke="#f0a020" stroke-width="2.2" stroke-dasharray="5,3"/>`;
+    svg += `<line x1="${p2x}" y1="${p1y}" x2="${p2x}" y2="${p2y}" stroke="#f0a020" stroke-width="2.2" stroke-dasharray="5,3"/>`;
+    const dXlbl = isMath ? `Δx = ${fmt(dx,2)}` : `Δt = ${fmt(dx,2)} ${opts.xUnit||'s'}`;
+    const dYlbl = isMath ? `Δy = ${fmt(dy,2)}` : `Δs = ${fmt(dy,2)} ${opts.yUnit||'m'}`;
+    svg += `<text x="${(p1x+p2x)/2}" y="${p1y+15}" text-anchor="middle" font-size="11" font-weight="700" fill="#a86700">${dXlbl}</text>`;
+    const lblX = p2x + 6 > W - 55 ? p2x - 6 : p2x + 6;
+    const anchor = p2x + 6 > W - 55 ? 'end' : 'start';
+    svg += `<text x="${lblX}" y="${(p1y+p2y)/2+4}" text-anchor="${anchor}" font-size="11" font-weight="700" fill="#a86700">${dYlbl}</text>`;
+  }
+
+  // Main graph line
+  if(b <= maxY){
+    svg += `<line x1="${X(0)}" y1="${Y(b)}" x2="${X(xEnd)}" y2="${Y(yEnd)}" stroke="#2f6fec" stroke-width="3" stroke-linecap="round"/>`;
+    // y-intercept marker
+    svg += `<circle cx="${X(0)}" cy="${Y(b)}" r="4.5" fill="#f0a020" stroke="#fff" stroke-width="1.5"/>`;
+    if(b > 0){
+      const bName = isMath ? `b = ${fmt(b,2)}` : `s₀ = ${fmt(b,2)}`;
+      svg += `<text x="${X(0)+8}" y="${Y(b)-6}" font-size="11" font-weight="700" fill="#a86700">${bName}</text>`;
+    }
+  }
+
+  // Highlighted target point
+  if(tPt != null && tPt >= 0 && tPt <= maxX){
+    const sPt = m * tPt + b;
+    if(sPt <= maxY){
+      const px = X(tPt), py = Y(sPt);
+      svg += `<line x1="${px}" y1="${py}" x2="${px}" y2="${pad.t+gh}" stroke="#141a2b" stroke-width="1.2" stroke-dasharray="3,3" opacity="0.5"/>`;
+      svg += `<line x1="${pad.l}" y1="${py}" x2="${px}" y2="${py}" stroke="#141a2b" stroke-width="1.2" stroke-dasharray="3,3" opacity="0.5"/>`;
+      svg += `<circle cx="${px}" cy="${py}" r="5.5" fill="#141a2b" stroke="#fff" stroke-width="2"/>`;
+    }
+  }
+
+  svg += `</svg>`;
+  return svg;
+}
+
+/* ---------- START: INTERAKTIVES BEWEGUNGS-LABOR ---------- */
+let labMode = 'phys';
+const PRESETS = {
+  rad:  { v:5,   vU:'m/s',  s0:0,   s0U:'m',  t:20,  tU:'s',   axT:'s',   axS:'m' },
+  fuss: { v:1.5, vU:'m/s',  s0:0,   s0U:'m',  t:2,   tU:'min', axT:'min', axS:'m' },
+  auto: { v:72,  vU:'km/h', s0:10,  s0U:'km', t:1.5, tU:'h',   axT:'h',   axS:'km' },
+  zug:  { v:30,  vU:'m/s',  s0:0.5, s0U:'km', t:5,   tU:'min', axT:'min', axS:'km' }
+};
+
+function updateLab(){
+  const vVal  = Math.max(0, parseFloat($('#labV').value) || 0);
+  const vU    = $('#labVUnit').value;
+  const s0Val = Math.max(0, parseFloat($('#labS0').value) || 0);
+  const s0U   = $('#labS0Unit').value;
+  const tVal  = Math.max(0.01, parseFloat($('#labT').value) || 0.01);
+  const tU    = $('#labTUnit').value;
+  const axT   = $('#axT').value;
+  const axS   = $('#axS').value;
+  const showTri = $('#labTri').checked;
+
+  // SI base values
+  const v_ms = vU === 'km/h' ? vVal / 3.6 : vVal;
+  const v_kmh = v_ms * 3.6;
+  const s0_m = s0Val * S_FACT[s0U];
+  const t_s  = tVal * T_FACT[tU];
+  const s_m  = v_ms * t_s + s0_m;
+
+  // Axis coordinates
+  const t_ax  = t_s / T_FACT[axT];
+  const s0_ax = s0_m / S_FACT[axS];
+  const m_ax  = (v_ms * T_FACT[axT]) / S_FACT[axS]; // slope in (axS / axT)
+  const s_ax  = m_ax * t_ax + s0_ax;
+
+  // Labels & sub-conversions
+  $('#lblV').textContent  = labMode === 'math' ? 'Steigung m (Geschwindigkeit v)' : 'Geschwindigkeit v';
+  $('#lblS0').textContent = labMode === 'math' ? 'y-Achsenabschnitt b (Anfangsort s₀)' : 'Anfangsort s₀';
+  $('#lblT').textContent  = labMode === 'math' ? 'x-Wert (Zeit t)' : 'Zeit t';
+  $('#vSub').textContent  = vU === 'm/s' ? `= ${fmt(v_kmh,1)} km/h` : `= ${fmt(v_ms,2)} m/s`;
+  $('#s0Sub').textContent = s0U === 'm' ? `= ${fmt(s0_m/1000,3)} km` : `= ${fmt(s0_m,0)} m`;
+  $('#tSub').textContent  = tU === 's' ? `= ${fmt(t_s/60,2)} min` : `= ${fmt(t_s,0)} s`;
+
+  const mStr = fmt(m_ax, 2), bStr = fmt(s0_ax, 2);
+  if(labMode === 'math'){
+    $('#labEq').innerHTML = `y = <span class="v">${mStr}</span> · x${s0_ax > 0 ? ` + <span class="s0">${bStr}</span>` : ''}`;
+  } else {
+    $('#labEq').innerHTML = `s = <span class="v">${mStr} ${axS}/${axT}</span> · t${s0_ax > 0 ? ` + <span class="s0">${bStr} ${axS}</span>` : ''}`;
+  }
+
+  $('#labSvg').innerHTML = renderGraphSVG({
+    m: m_ax, b: s0_ax, tPoint: t_ax, xUnit: axT, yUnit: axS, mode: labMode, showTri
+  });
+
+  $('#labRes').innerHTML = `
+    <div class="res-box"><small>Strecke (Meter)</small><b>${fmt(s_m, 1)} m</b></div>
+    <div class="res-box"><small>Strecke (Kilometer)</small><b>${fmt(s_m/1000, 3)} km</b></div>
+    <div class="res-box"><small>Geschwindigkeit</small><b>${fmt(v_ms, 2)} m/s · ${fmt(v_kmh, 1)} km/h</b></div>
+  `;
+}
+
+// Sync sliders & inputs
+function syncPair(inpId, rngId){
+  $(inpId).addEventListener('input', () => {
+    const v = parseFloat($(inpId).value);
+    if(isFinite(v)) $(rngId).value = Math.min($(rngId).max, Math.max($(rngId).min, v));
+    $('#labPreset').value = 'custom';
+    updateLab();
+  });
+  $(rngId).addEventListener('input', () => {
+    $(inpId).value = $(rngId).value;
+    $('#labPreset').value = 'custom';
+    updateLab();
+  });
+}
+syncPair('#labV', '#labVRange');
+syncPair('#labS0', '#labS0Range');
+syncPair('#labT', '#labTRange');
+['#labVUnit','#labS0Unit','#labTUnit','#axT','#axS','#labTri'].forEach(id => {
+  $(id).addEventListener('change', () => {
+    if(id !== '#labTri') $('#labPreset').value = 'custom';
+    updateLab();
+  });
+});
+$('#labPreset').addEventListener('change', e => {
+  const p = PRESETS[e.target.value];
+  if(!p) return;
+  $('#labV').value = p.v; $('#labVRange').value = Math.min(120, p.v); $('#labVUnit').value = p.vU;
+  $('#labS0').value = p.s0; $('#labS0Range').value = Math.min(100, p.s0); $('#labS0Unit').value = p.s0U;
+  $('#labT').value = p.t; $('#labTRange').value = Math.min(60, p.t); $('#labTUnit').value = p.tU;
+  $('#axT').value = p.axT; $('#axS').value = p.axS;
+  updateLab();
+});
+$$('#labModeSw button').forEach(b => b.onclick = () => {
+  labMode = b.dataset.m;
+  $$('#labModeSw button').forEach(x => x.classList.toggle('on', x === b));
+  updateLab();
+});
+updateLab();
+
+/* ---------- STATION 1: EINHEITEN-WANDLER & AUFGABEN ---------- */
+function drawConv(){
+  const s = num($('#cS').value), sU = $('#cSU').value;
+  if(isFinite(s)){
+    const m = s * S_FACT[sU];
+    $('#cSOut').innerHTML = sU === 'm' ? `= <b>${fmt(m/1000, 4)} km</b> (÷ 1000)` : `= <b>${fmt(m, 1)} m</b> (· 1000)`;
+  }
+  const t = num($('#cT').value), tU = $('#cTU').value;
+  if(isFinite(t)){
+    const sec = t * T_FACT[tU];
+    $('#cTOut').innerHTML = `= <b>${fmt(sec, 1)} s</b> · <b>${fmt(sec/60, 2)} min</b> · <b>${fmt(sec/3600, 3)} h</b>`;
+  }
+  const v = num($('#cV').value), vU = $('#cVU').value;
+  if(isFinite(v)){
+    const ms = vU === 'km/h' ? v / 3.6 : v;
+    $('#cVOut').innerHTML = vU === 'm/s' ? `= <b>${fmt(ms*3.6, 2)} km/h</b> (· 3,6)` : `= <b>${fmt(ms, 2)} m/s</b> (÷ 3,6)`;
+  }
+}
+['#cS','#cSU','#cT','#cTU','#cV','#cVU'].forEach(id => $(id).addEventListener('input', drawConv));
+drawConv();
+
+const UNIT_FIXED = [
+  { id:'2', label:'10 m/s', target:'km/h', ans:36, hint:'Mal 3,6 rechnen.' },
+  { id:'3', label:'72 km/h', target:'m/s', ans:20, hint:'Durch 3,6 teilen.' },
+  { id:'4', label:'2,5 km', target:'m', ans:2500, hint:'1 km = 1000 m.' },
+  { id:'5', label:'15 min', target:'h', ans:0.25, hint:'15 min sind eine Viertelstunde (15 : 60).' }
+];
+function buildUnitRow(t, container){
+  const div = document.createElement('div');
+  div.className = 'task';
+  div.innerHTML = `<div class="row">
+    <span class="chip">${t.label}</span> →
+    <input type="text" inputmode="decimal" class="num" aria-label="Wert in ${t.target}"> <b>${t.target}</b>
+    <button>Prüfen</button>
+    <span class="fb"></span>
+  </div>`;
+  const inp = div.querySelector('input'), fb = div.querySelector('.fb');
+  if(t.id && done[t.id]){ fb.className = 'fb ok'; fb.textContent = '✓ erledigt'; }
+  div.querySelector('button').onclick = () => {
+    const val = num(inp.value);
+    if(closeTo(val, t.ans, 0.02)){
+      fb.className = 'fb ok'; fb.textContent = `Richtig! (${fmt(t.ans, 2)} ${t.target})`;
+      if(t.id) mark(t.id);
+    } else {
+      fb.className = 'fb no'; fb.textContent = `Noch nicht ganz. Tipp: ${t.hint}`;
+    }
+  };
+  container.appendChild(div);
+}
+UNIT_FIXED.forEach(t => buildUnitRow(t, $('#unitTasks')));
+
+let unitLvl = 'basis';
+function genUnitRand(){
+  const poolBasis = [
+    () => { const v = rnd([5,10,15,20,25]); return { label:`${v} m/s`, target:'km/h', ans:v*3.6, hint:'· 3,6' }; },
+    () => { const v = rnd([18,36,54,72,90,108]); return { label:`${v} km/h`, target:'m/s', ans:v/3.6, hint:': 3,6' }; },
+    () => { const s = rnd([1,2,3,5,12]); return { label:`${s} km`, target:'m', ans:s*1000, hint:'· 1000' }; },
+    () => { const m = rnd([2,3,5,10]); return { label:`${m} min`, target:'s', ans:m*60, hint:'· 60' }; }
+  ];
+  const poolErw = [
+    () => { const v = rnd([1.5,2.5,7.5,12.5]); return { label:`${fmt(v,1)} m/s`, target:'km/h', ans:v*3.6, hint:'· 3,6' }; },
+    () => { const v = rnd([45,63,81,126,144]); return { label:`${v} km/h`, target:'m/s', ans:v/3.6, hint:': 3,6' }; },
+    () => { const m = rnd([15,30,45,90,120]); return { label:`${m} min`, target:'h', ans:m/60, hint:': 60' }; },
+    () => { const s = rnd([250,450,750,1250,3400]); return { label:`${s} m`, target:'km', ans:s/1000, hint:': 1000' }; }
+  ];
+  $('#unitRand').innerHTML = '';
+  buildUnitRow(rnd(unitLvl === 'basis' ? poolBasis : poolErw)(), $('#unitRand'));
+}
+$$('#unitLvlSw button').forEach(b => b.onclick = () => {
+  unitLvl = b.dataset.l;
+  $$('#unitLvlSw button').forEach(x => x.classList.toggle('on', x === b));
+  genUnitRand();
+});
+$('#unitNew').onclick = genUnitRand;
+genUnitRand();
+
+/* ---------- STATION 2: GRAPH & STEIGUNGSDREIECK ---------- */
+let gDemoMode = 'phys';
+function drawGDemo(){
+  const v = +$('#gdV').value, s0 = +$('#gdS0').value;
+  $('#gdVVal').textContent = gDemoMode === 'math' ? `m = ${v}` : `${v} m/s`;
+  $('#gdS0Val').textContent = gDemoMode === 'math' ? `b = ${s0}` : `${s0} m`;
+  $('#gdEq').innerHTML = gDemoMode === 'math'
+    ? `y = <span class="v">${v}</span> · x + <span class="s0">${s0}</span>`
+    : `s = <span class="v">${v} m/s</span> · t + <span class="s0">${s0} m</span>`;
+  $('#gdSvg').innerHTML = renderGraphSVG({
+    m: v, b: s0, maxX: 10, maxY: Math.max(v*10+s0, 60), xUnit:'s', yUnit:'m', mode: gDemoMode, showTri: true, triX1: 2, triX2: 6
+  });
+  $('#gdInfo').innerHTML = gDemoMode === 'math'
+    ? `Im Steigungsdreieck: <b>m = Δy / Δx = ${v*4} / 4 = ${v}</b>. Start auf der y-Achse: <b>b = ${s0}</b>.`
+    : `Im Steigungsdreieck: <b>v = Δs / Δt = ${v*4} m / 4 s = ${v} m/s</b>. Anfangsort: <b>s₀ = ${s0} m</b>.`;
+}
+$$('#gDemoSw button').forEach(b => b.onclick = () => {
+  gDemoMode = b.dataset.m;
+  $$('#gDemoSw button').forEach(x => x.classList.toggle('on', x === b));
+  drawGDemo();
+});
+$('#gdV').oninput = drawGDemo;
+$('#gdS0').oninput = drawGDemo;
+drawGDemo();
+
+// Fixed Graph Tasks 4a (t7) & 4b (t8)
+let g1Tri = false, g2Tri = false;
+function drawGTask1(){
+  $('#gTask1Svg').innerHTML = renderGraphSVG({ m:4, b:0, maxX:10, maxY:40, xUnit:'s', yUnit:'m', showTri: g1Tri, triX1:0, triX2:5 });
+}
+function drawGTask2(){
+  $('#gTask2Svg').innerHTML = renderGraphSVG({ m:6, b:20, maxX:10, maxY:80, xUnit:'s', yUnit:'m', showTri: g2Tri, triX1:0, triX2:4 });
+}
+drawGTask1(); drawGTask2();
+$('#gTask1TriBtn').onclick = () => { g1Tri = !g1Tri; drawGTask1(); $('#gTask1TriBtn').textContent = g1Tri ? 'Steigungsdreieck ausblenden' : 'Hilfe: Steigungsdreieck einblenden'; };
+$('#gTask2TriBtn').onclick = () => { g2Tri = !g2Tri; drawGTask2(); $('#gTask2TriBtn').textContent = g2Tri ? 'Steigungsdreieck ausblenden' : 'Hilfe: Steigungsdreieck einblenden'; };
+
+$('#gT1Check').onclick = () => {
+  const s0 = num($('#gT1S0').value), v = num($('#gT1V').value), fb = $('#gT1Fb');
+  if(closeTo(s0, 0, 0.01) && closeTo(v, 4, 0.05)){
+    fb.className = 'fb ok'; fb.textContent = 'Richtig! s₀ = 0 m und v = 4 m/s.'; mark('7');
+  } else {
+    fb.className = 'fb no'; fb.textContent = 'Noch nicht ganz. Tipp: Blende das Steigungsdreieck ein!';
+  }
+};
+$('#gT2Check').onclick = () => {
+  const s0 = num($('#gT2S0').value), v = num($('#gT2V').value), fb = $('#gT2Fb');
+  if(closeTo(s0, 20, 0.1) && closeTo(v, 6, 0.05)){
+    fb.className = 'fb ok'; fb.textContent = 'Super! s₀ = 20 m und v = 6 m/s (s = 6·t + 20).'; mark('8');
+  } else {
+    fb.className = 'fb no'; fb.textContent = 'Prüfe zuerst den Schnittpunkt bei t = 0 s und teile dann Δs durch Δt.';
+  }
+};
+
+// Random Graph Trainer
+let gRandLvl = 'basis', gRandData = { v:3, s0:0 }, gRandTri = false;
+function newGRand(){
+  gRandData.v = rnd([2,3,4,5,6,8,10]);
+  gRandData.s0 = gRandLvl === 'basis' ? 0 : rnd([10,15,20,25,30]);
+  gRandTri = false;
+  $('#gRS0').value = ''; $('#gRV').value = ''; $('#gRFb').textContent = '';
+  drawGRand();
+}
+function drawGRand(){
+  const maxY = gRandData.v * 10 + gRandData.s0;
+  $('#gRandSvg').innerHTML = renderGraphSVG({
+    m: gRandData.v, b: gRandData.s0, maxX: 10, maxY, xUnit:'s', yUnit:'m', showTri: gRandTri, triX1: 0, triX2: 5
+  });
+}
+$$('#gRandSw button').forEach(b => b.onclick = () => {
+  gRandLvl = b.dataset.l;
+  $$('#gRandSw button').forEach(x => x.classList.toggle('on', x === b));
+  newGRand();
+});
+$('#gRTriBtn').onclick = () => { gRandTri = !gRandTri; drawGRand(); };
+$('#gRNew').onclick = newGRand;
+$('#gRCheck').onclick = () => {
+  const s0 = num($('#gRS0').value), v = num($('#gRV').value), fb = $('#gRFb');
+  if(closeTo(s0, gRandData.s0, 0.1) && closeTo(v, gRandData.v, 0.05)){
+    fb.className = 'fb ok'; fb.textContent = `Richtig! s = ${gRandData.v}·t${gRandData.s0 ? ' + '+gRandData.s0 : ''}`;
+  } else {
+    fb.className = 'fb no'; fb.textContent = 'Noch nicht richtig – klicke bei Bedarf auf „Steigungsdreieck“.';
+  }
+};
+newGRand();
+
+/* ---------- STATION 3: AUFGABEN & ZUFALLSGENERATOR ---------- */
+// Solution SVGs
+$('#sol9Svg').innerHTML  = renderGraphSVG({ m:6, b:0, tPoint:25, maxX:30, xUnit:'s', yUnit:'m', showTri:true, triX1:0, triX2:10 });
+$('#sol10Svg').innerHTML = renderGraphSVG({ m:80, b:0, tPoint:0.5, maxX:1, xUnit:'h', yUnit:'km', showTri:true, triX1:0, triX2:0.5 });
+$('#sol11Svg').innerHTML = renderGraphSVG({ m:90, b:15, tPoint:1.5, maxX:2, xUnit:'h', yUnit:'km', showTri:true, triX1:0, triX2:1 });
+$('#sol12Svg').innerHTML = renderGraphSVG({ m:5, b:200, tPoint:120, maxX:150, xUnit:'s', yUnit:'m', showTri:true, triX1:0, triX2:120 });
+
+$$('[data-q]').forEach(btn => btn.onclick = () => {
+  const id = btn.dataset.q, ans = parseFloat(btn.dataset.ans);
+  const val = num($('#q' + id).value), fb = $('#fb' + id);
+  if(closeTo(val, ans, 0.1)){
+    fb.className = 'fb ok'; fb.textContent = 'Richtig gelöst!'; mark(id);
+  } else {
+    fb.className = 'fb no'; fb.textContent = 'Noch nicht richtig – schau dir bei Bedarf den Tipp an.';
+  }
+});
+
+$('#q12Btn').onclick = () => {
+  const ms = num($('#q12ms').value), kmh = num($('#q12kmh').value), fb = $('#fb12');
+  if(closeTo(ms, 5, 0.05) && closeTo(kmh, 18, 0.1)){
+    fb.className = 'fb ok'; fb.textContent = 'Perfekt! 5 m/s entsprechen genau 18 km/h.'; mark('12');
+  } else if(closeTo(ms, 5, 0.05)){
+    fb.className = 'fb no'; fb.textContent = '5 m/s stimmt – rechne jetzt noch · 3,6 für km/h!';
+  } else {
+    fb.className = 'fb no'; fb.textContent = 'Noch nicht ganz. Denke an Δs = 800 m − 200 m und 2 min = 120 s.';
+  }
+};
+
+$$('#taskFilterSw button').forEach(b => b.onclick = () => {
+  const f = b.dataset.f;
+  $$('#taskFilterSw button').forEach(x => x.classList.toggle('on', x === b));
+  $$('.calc-card').forEach(c => {
+    c.style.display = (f === 'all' || c.dataset.lvl === f) ? 'block' : 'none';
+  });
+});
+
+// Random Calculator Task
+let crLvl = 'basis', crCur = null;
+function genCalcRand(){
+  if(crLvl === 'basis'){
+    const type = rnd([0,1]);
+    if(type === 0){
+      const v = rnd([3,4,5,6,8,10]), t = rnd([10,15,20,30,40]);
+      crCur = {
+        txt: `Ein E-Scooter fährt konstant mit <b>v = ${v} m/s</b> für <b>t = ${t} s</b> (Start bei 0 m). Welche Strecke legt er zurück?`,
+        ans: v * t, unit: 'm',
+        svg: { m:v, b:0, tPoint:t, xUnit:'s', yUnit:'m', showTri:true }
+      };
+    } else {
+      const v = rnd([40,60,80,100,120]), t = rnd([0.5,1.5,2,2.5,3]);
+      crCur = {
+        txt: `Ein Auto fährt konstant mit <b>v = ${v} km/h</b> für <b>t = ${fmt(t,1)} h</b>. Wie viele Kilometer schafft es?`,
+        ans: v * t, unit: 'km',
+        svg: { m:v, b:0, tPoint:t, xUnit:'h', yUnit:'km', showTri:true }
+      };
+    }
+  } else {
+    const type = rnd([0,1]);
+    if(type === 0){
+      const v = rnd([60,72,90,108,120]), s0 = rnd([10,15,20,30]), mins = rnd([30,45,90,120]);
+      const h = mins / 60;
+      crCur = {
+        txt: `Ein Zug startet bei <b>s₀ = ${s0} km</b> und fährt mit <b>v = ${v} km/h</b> für <b>t = ${mins} min</b>. Bei welcher Kilometermarke ist er danach?`,
+        ans: v * h + s0, unit: 'km',
+        svg: { m:v, b:s0, tPoint:h, xUnit:'h', yUnit:'km', showTri:true }
+      };
+    } else {
+      const v = rnd([4,5,6,8,10]), s0 = rnd([50,100,150,200]), mins = rnd([1,2,3]);
+      const sec = mins * 60, sEnd = v * sec + s0;
+      crCur = {
+        txt: `Ein Fahrrad startet bei <b>s₀ = ${s0} m</b> und erreicht nach <b>t = ${mins} min</b> die Marke <b>s = ${sEnd} m</b>. Wie groß ist die Geschwindigkeit <b>v</b> in m/s?`,
+        ans: v, unit: 'm/s',
+        svg: { m:v, b:s0, tPoint:sec, xUnit:'s', yUnit:'m', showTri:true }
+      };
+    }
+  }
+  $('#crText').innerHTML = crCur.txt;
+  $('#crUnit').textContent = crCur.unit;
+  $('#crIn').value = '';
+  $('#crFb').textContent = '';
+  $('#crGraphBox').style.display = 'none';
+}
+$$('#calcRandSw button').forEach(b => b.onclick = () => {
+  crLvl = b.dataset.l;
+  $$('#calcRandSw button').forEach(x => x.classList.toggle('on', x === b));
+  genCalcRand();
+});
+$('#crCheck').onclick = () => {
+  const val = num($('#crIn').value), fb = $('#crFb');
+  if(closeTo(val, crCur.ans, 0.05)){
+    fb.className = 'fb ok'; fb.textContent = `Richtig! (${fmt(crCur.ans, 2)} ${crCur.unit})`;
+  } else {
+    fb.className = 'fb no'; fb.textContent = 'Noch nicht richtig – prüfe die Einheiten und Formel!';
+  }
+};
+$('#crShowGraph').onclick = () => {
+  const box = $('#crGraphBox');
+  box.innerHTML = renderGraphSVG(crCur.svg);
+  box.style.display = box.style.display === 'none' ? 'block' : 'none';
+};
+$('#crNew').onclick = genCalcRand;
+genCalcRand();
+
+/* ---------- MULTIPLE CHOICE & REVEAL ---------- */
+$$('.mc').forEach(mc => {
+  mc.addEventListener('change', e => {
+    mc.querySelectorAll('label').forEach(l => l.classList.remove('right','wrong'));
+    const lab = e.target.closest('label');
+    if(e.target.value === mc.dataset.right){ lab.classList.add('right'); mark(mc.dataset.task); }
+    else lab.classList.add('wrong');
+  });
+});
+$$('[data-reveal]').forEach(b => b.onclick = () => $('#' + b.dataset.reveal).classList.toggle('show'));
+
+/* ---------- RESET ---------- */
+$('#resetBtn').onclick = () => {
+  if(confirm('Fortschritt wirklich zurücksetzen?')){
+    done = {}; save(); location.reload();
+  }
+};
+
+updateProg();
+route();
+</script>
+</body>
+</html>
